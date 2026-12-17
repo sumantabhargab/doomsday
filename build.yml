@@ -1,0 +1,17 @@
+name: Build on Push
+# Only pushes to main trigger this exercise.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Build on the GitHub runner. This does not publish an image.
+      - name: Build Flask image
+        run: docker build -t webapp:${{ github.sha }} .
+      - name: Verify image
+        run: docker images webapp

@@ -1,0 +1,35 @@
+DEVOPS PRACTICALS  |  PuTTY  |  Experiments 1–7
+
+Extract the ZIP. Open each Experiment folder's STEPS.sh in a text editor.
+Read the # comments. Type the commands underneath one at a time in Bash.
+Start each exercise from the extracted DevOps_Labs directory. Use a fresh
+copy for repeat practice. Keep hidden .github folders when transferring files.
+Use an individual server account for GitHub login. Check gh auth status first.
+Never put tokens or passwords into your source files. Use only your own repos.
+
+1   Git              Show a merge graph and the merged file.
+2   CLI and VS Code  Show the remote repository and editor settings.
+3   GitHub Actions   Show Python and Node lint and test jobs.
+4   Docker           Show the image, running container and HTTP response.
+5   Tags             Compare the three image IDs.
+6   Compose          Show two services and a saved student.
+7   Build on push    Show two successful builds for two different commits.
+
+1–3 are practice exercises based on your syllabus. 4–7 follow the manual.
+Sample apps, dependencies and YAML are practice replacements. Use the
+instructor's files in the exam. Check filenames with ls -a. If given
+requirement.txt, match that spelling in BOTH Dockerfile instructions.
+The seven Dockerfile instructions are the same in 4–7. Practise writing them
+from memory. In nano use Ctrl+O, Enter, Ctrl+X. Use straight quotes.
+The GitHub exercises create private repositories when you run the commands.
+Use unique repository names if any already exist. Check Actions is enabled.
+For an all-in-one command reference open ALL_STEPS.txt.
+
+HELP
+docker run --help | grep publish
+docker ps -a                 # Also shows containers that exited
+docker logs webapp-container # Diagnose a failed Flask startup
+docker compose logs          # Check both services
+git status                   # Find unstaged edits
+git remote -v                # Check the push destination
+gh run view --log-failed     # Inspect a failed run

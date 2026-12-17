@@ -1,0 +1,281 @@
+COMMON DOCKERFILE FOR 4–7
+
+# 1. Start with lightweight Python.
+FROM python:3.12-slim
+# 2. All relative destinations below use /app inside the image.
+WORKDIR /app
+# 3. Copy the package list first so installs can be cached.
+COPY requirements.txt .
+# 4. RUN installs packages while building the image.
+RUN pip install --no-cache-dir -r requirements.txt
+# 5. Copy the Flask program.
+COPY app.py .
+# 6. Document the container port. Publish it with -p or Compose.
+EXPOSE 5000
+# 7. CMD starts the program when the container runs.
+CMD ["python", "app.py"]
+
+#!/usr/bin/env bash
+# 1 | Branch, review and merge
+# Read line by line. Start in DevOps_Labs. Stop if a command fails.
+cd Experiment1 || exit 1
+ls -a
+# Set your identity for this repository only. Enter your own details.
+git init -b main
+read -rp "Your name: " author
+read -rp "Your Git email: " email
+git config user.name "$author"
+git config user.email "$email"
+
+# 1. Save the starting version on main.
+echo "Student portal" > portal.txt
+git add portal.txt
+git commit -m "Start student portal"
+
+# 2. Isolate the change on a short-lived feature branch.
+git switch -c feature/registration
+echo "Registration enabled" >> portal.txt
+git add portal.txt
+git commit -m "Enable registration"
+
+# 3. Review what changed before merging. Press q to leave a pager.
+git diff main...HEAD
+git switch main
+# --no-ff keeps a visible merge commit even when a fast-forward is possible.
+git merge --no-ff feature/registration -m "Merge registration feature"
+
+# 4. Check the result, then remove the merged local branch.
+cat portal.txt
+git branch -d feature/registration
+git log --oneline --graph --all
+git status
+
+
+#!/usr/bin/env bash
+# 2 | GitHub CLI and VS Code
+# Read line by line. Start in DevOps_Labs. Stop if a command fails.
+cd Experiment2 || exit 1
+ls -a
+# Check the username. Continue only with your own account.
+gh auth status
+# If signed out, run the following command and follow the browser prompts.
+# gh auth login --web --git-protocol https
+gh auth setup-git
+# Set your identity for this repository only. Enter your own details.
+git init -b main
+read -rp "Your name: " author
+read -rp "Your Git email: " email
+git config user.name "$author"
+git config user.email "$email"
+
+# 1. Check the included workspace settings. In an empty lab directory,
+# create them with mkdir -p .vscode and nano .vscode/settings.json.
+cat .vscode/settings.json
+echo "# CLI practice" > README.md
+git add README.md .vscode/settings.json
+git commit -m "Configure editor workspace"
+
+# 2. Create a new private GitHub repo, connect origin and push.
+gh repo create Experiment2 --private --source=. --remote=origin --push
+git remote -v
+gh repo view
+
+# 3. On the desktop, open VS Code and install Remote - SSH.
+# Choose Remote-SSH > Connect to Host, enter your lab user@host,
+# then File > Open Folder and choose the path printed below.
+pwd
+# PuTTY alone cannot display the VS Code window. In the VS Code
+# remote terminal, verify the CLI and set the editor for this repo.
+# code --version
+# git config core.editor "code --wait"
+# git config --get core.editor
+# Open Workspace Settings and verify Format On Save is enabled.
+
+
+#!/usr/bin/env bash
+# 3 | Lint and test Python and Node.js
+# Read line by line. Start in DevOps_Labs. Stop if a command fails.
+cd Experiment3 || exit 1
+ls -a
+# 1. The ZIP already places ci.yml in the correct hidden folder.
+# If your teacher gives it loose, run these two commands first:
+# mkdir -p .github/workflows
+# mv ci.yml .github/workflows/
+cat .github/workflows/ci.yml
+# Check the username. Continue only with your own account.
+gh auth status
+# If signed out, run the following command and follow the browser prompts.
+# gh auth login --web --git-protocol https
+gh auth setup-git
+# Set your identity for this repository only. Enter your own details.
+git init -b main
+read -rp "Your name: " author
+read -rp "Your Git email: " email
+git config user.name "$author"
+git config user.email "$email"
+
+# 2. Stage the project including the workflow. Inspect before committing.
+git add app.py test_app.py app.js app.test.js eslint.config.mjs .github/workflows/ci.yml
+git status
+git commit -m "Initial commit"
+
+# 3. Create an empty private repo and connect it as origin.
+# If already created on GitHub, skip gh repo create.
+gh repo create Experiment3 --private
+owner=$(gh api user --jq .login)
+git remote add origin "https://github.com/$owner/Experiment3.git"
+git branch -M main
+git push -u origin main
+
+# 4. Allow a few seconds for GitHub to register the push.
+gh run list --workflow ci.yml
+# Select the latest run. If still pending, check again when finished.
+gh run view
+# Show both green jobs in GitHub > Actions > Lint and test.
+
+
+#!/usr/bin/env bash
+# 4 | Build and run Flask
+# Read line by line. Start in DevOps_Labs. Stop if a command fails.
+cd Experiment4 || exit 1
+ls -a
+# Check the filenames. Write the seven instructions in Dockerfile.
+# In this practice folder, nano opens the completed example.
+cat requirements.txt
+nano Dockerfile
+# Save with Ctrl+O, Enter, Ctrl+X. Check the capital D and no extension.
+cat Dockerfile
+
+# Build from the current folder. Remember the final dot.
+docker build -t webapp-image .
+docker images
+
+# -d runs in the background. Ports go HOST:CONTAINER.
+docker run -d -p 5000:5000 --name webapp-container webapp-image
+docker ps
+# Wait for Flask to start. Expect Hello from Flask v1.
+curl http://localhost:5000
+
+# After showing the output, free port 5000 before Experiment 6.
+# docker stop webapp-container
+# docker rm webapp-container
+
+
+#!/usr/bin/env bash
+# 5 | Tag an image
+# Read line by line. Start in DevOps_Labs. Stop if a command fails.
+cd Experiment5 || exit 1
+ls -a
+# Check the filenames. Write the seven instructions in Dockerfile.
+# In this practice folder, nano opens the completed example.
+cat requirements.txt
+nano Dockerfile
+# Save with Ctrl+O, Enter, Ctrl+X. Check the capital D and no extension.
+cat Dockerfile
+
+# Build once. Check the first image.
+docker build -t webapp:v1 .
+docker images
+
+# Give the SAME image two more names. Source comes first.
+docker tag webapp:v1 webapp:v2
+docker tag webapp:v1 webapp:latest
+
+# Show all three tags. Write the actual IDs from your terminal.
+docker images
+# All three IDs match. A changed release requires editing and rebuilding.
+
+
+#!/usr/bin/env bash
+# 6 | Flask and PostgreSQL
+# Read line by line. Start in DevOps_Labs. Stop if a command fails.
+cd Experiment6 || exit 1
+ls -a
+# Check the filenames. Write the seven instructions in Dockerfile.
+# In this practice folder, nano opens the completed example.
+cat requirements.txt
+nano Dockerfile
+# Save with Ctrl+O, Enter, Ctrl+X. Check the capital D and no extension.
+cat Dockerfile
+
+# Check that port 5000 is free. Stop only your own Experiment 4 container.
+docker ps
+cat docker-compose.yml
+docker compose config --quiet
+# The manual uses docker compose up -d. Add --build to rebuild after edits.
+docker compose up -d --build
+docker compose ps
+
+# Expect web running and db healthy. Retry once Flask finishes starting.
+curl http://localhost:5000/
+# These paths and field names match the practice app. For the exam,
+# check app.py and the HTML form for the actual routes and field names.
+curl -L -d "name=Sumanta&department=CSE" http://localhost:5000/add
+curl http://localhost:5000/students
+# Show the saved row and logs.
+docker compose logs
+# After evaluation, stop the services. The named volume keeps your records.
+# docker compose down
+
+
+#!/usr/bin/env bash
+# 7 | Build on push
+# Read line by line. Start in DevOps_Labs. Stop if a command fails.
+cd Experiment7 || exit 1
+ls -a
+# Check the filenames. Write the seven instructions in Dockerfile.
+# In this practice folder, nano opens the completed example.
+cat requirements.txt
+nano Dockerfile
+# Save with Ctrl+O, Enter, Ctrl+X. Check the capital D and no extension.
+cat Dockerfile
+# 1. The ZIP already places build.yml in the correct hidden folder.
+# If your teacher gives it loose, run these two commands first:
+# mkdir -p .github/workflows
+# mv build.yml .github/workflows/
+cat .github/workflows/build.yml
+# Check the username. Continue only with your own account.
+gh auth status
+# If signed out, run the following command and follow the browser prompts.
+# gh auth login --web --git-protocol https
+gh auth setup-git
+# Set your identity for this repository only. Enter your own details.
+git init -b main
+read -rp "Your name: " author
+read -rp "Your Git email: " email
+git config user.name "$author"
+git config user.email "$email"
+
+# 2. Stage the project including the workflow. Inspect before committing.
+git add Dockerfile app.py requirements.txt .github/workflows/build.yml
+git status
+git commit -m "Initial commit"
+
+# 3. Create an empty private repo and connect it as origin.
+# If already created on GitHub, skip gh repo create.
+gh repo create Experiment7 --private
+owner=$(gh api user --jq .login)
+git remote add origin "https://github.com/$owner/Experiment7.git"
+git branch -M main
+git push -u origin main
+
+# 4. Allow a few seconds for GitHub to register the push.
+gh run list --workflow build.yml
+# Select the latest run. If still pending, check again when finished.
+gh run view
+
+# 5. After the first success, change the greeting from v1 to v2 and save.
+nano app.py
+git diff
+# Confirm a change appears before committing.
+git add app.py
+git commit -m "Update greeting to v2"
+git push
+
+# 6. Show the two different commits and their successful workflow runs.
+git log -2 --oneline
+gh run list --workflow build.yml --limit 2
+# Select the new run and inspect the Build Flask image step.
+gh run view --log
+# Record your project structure, including the hidden workflow directory.
+git ls-files

@@ -1,0 +1,112 @@
+DevOps Lab | PuTTY • 1–7
+Start each lab from the parent folder. Use cd .. to go back. Save in nano with Ctrl+O → Enter → Ctrl+X.
+
+For 1, 2, 3 and 7, use your own Git details in place of Ram's. For GitHub labs, check login as shown in 2.
+1. Git branching and merging
+cd Experiment1
+git init -b main
+git config user.name "Ram"
+git config user.email "ram@example.com"
+
+echo "Home" > portal.txt
+git add portal.txt
+git commit -m "Initial commit"
+
+git switch -c feature           # Create branch
+echo "Login" >> portal.txt
+git add portal.txt
+git commit -m "Add login"
+
+git switch main                 # Return before merging
+git merge --no-ff feature -m "Merge login"
+git branch -d feature
+git log --oneline --graph --all
+2. GitHub CLI and VS Code
+cd Experiment2
+gh auth status
+# If signed out, run gh auth login
+gh auth setup-git
+git init -b main
+git config user.name "Ram"
+git config user.email "ram@example.com"
+
+mkdir -p .vscode
+echo '{"editor.formatOnSave": true}' > .vscode/settings.json
+git add .vscode/settings.json
+git commit -m "Configure VS Code"
+gh repo create Experiment2 --private --source=. --remote=origin --push
+git remote -v
+pwd                            # Open this folder in VS Code via Remote - SSH
+3. GitHub Actions • Lint and test
+cd Experiment3
+mkdir -p .github/workflows
+mv ci.yml .github/workflows/    # Skip if already there
+
+git init -b main
+git config user.name "Ram"
+git config user.email "ram@example.com"
+git add .
+git commit -m "Add lint and tests"
+gh repo create Experiment3 --private --source=. --remote=origin --push
+gh run list
+gh run view                     # Check Python and Node jobs
+4. Build and run a container
+cd Experiment4
+ls
+nano Dockerfile
+Write these same 7 lines for labs 4–7. Match the requirements filename in both lines.
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app.py .
+EXPOSE 5000
+CMD ["python", "app.py"]
+Save, then run in PuTTY.
+docker build -t webapp-image .  # Keep the final dot
+docker images
+docker run -d -p 5000:5000 --name webapp-container webapp-image
+docker ps
+curl localhost:5000
+docker stop webapp-container    # After demo, free port 5000
+5. Build and tag images
+cd Experiment5
+nano Dockerfile                 # Same 7 lines
+docker build -t webapp:v1 .
+docker tag webapp:v1 webapp:v2
+docker tag webapp:v1 webapp:latest
+docker images                   # Three tags, same image ID
+6. Docker Compose • Flask and PostgreSQL
+cd Experiment6
+nano Dockerfile                 # Same 7 lines
+docker compose up -d --build
+docker compose ps               # Check web and db
+curl localhost:5000
+
+# Practice app only. Match the supplied form routes in the exam.
+curl -L -d "name=Ram&department=CSE" localhost:5000/add
+curl localhost:5000/students
+
+docker compose logs
+docker compose down             # After demo
+7. GitHub Actions • Build on push
+cd Experiment7
+nano Dockerfile                 # Same 7 lines
+mkdir -p .github/workflows
+mv build.yml .github/workflows/ # Skip if already there
+
+git init -b main
+git config user.name "Ram"
+git config user.email "ram@example.com"
+git add .
+git commit -m "Initial build"
+gh repo create Experiment7 --private --source=. --remote=origin
+git push -u origin main
+gh run list                     # Check first build
+
+nano app.py                     # Change greeting and save
+git add app.py
+git commit -m "Update greeting"
+git push
+gh run list --limit 2           # Show both builds
+gh run view
